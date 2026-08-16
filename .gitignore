@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+
+# Generated SDS output and cached pictograms (recreated at runtime)
+SDS_Reports/
+pictograms/
+
+# Scratch/test files
+_*.png
+_*.svg
+_test*

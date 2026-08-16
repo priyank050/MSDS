@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDS AI Generator — Rex Tone Industry Ltd.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy:      #0D1B2A;
+    --navy-mid:  #1A2E45;
+    --navy-lite: #243B55;
+    --teal:      #00B4D8;
+    --teal-dark: #0096B7;
+    --amber:     #F4A261;
+    --green:     #52B788;
+    --red:       #E63946;
+    --white:     #F8FAFC;
+    --gray:      #94A3B8;
+    --border:    #1E3A52;
+    --card:      #132335;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { line-height: 1.2; }
+  .logo-text strong { font-size: 15px; font-weight: 700; color: var(--white); display: block; }
+  .logo-text span { font-size: 11px; color: var(--gray); }
+  .badge {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--green) 100%);
+    color: var(--navy);
+    font-size: 10px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 52px 20px 40px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,180,216,0.12) 0%, transparent 65%);
+  }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.15em;
+    color: var(--teal); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 5vw, 44px);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, var(--white) 40%, var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--gray); font-size: 15px; max-width: 540px; margin: 0 auto 32px;
+    line-height: 1.7;
+  }
+
+  /* ── Search box ── */
+  .search-wrap {
+    max-width: 640px; margin: 0 auto;
+    display: flex; gap: 10px;
+  }
+  .search-wrap input {
+    flex: 1;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 15px;
+    padding: 14px 18px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--teal); }
+  .search-wrap input::placeholder { color: var(--gray); }
+  .btn-generate {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    border: none; border-radius: 10px;
+    color: var(--navy); font-family: var(--sans);
+    font-size: 14px; font-weight: 700;
+    padding: 14px 24px; cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn-generate:hover { transform: translateY(-1px); opacity: 0.92; }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .quick-picks {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-top: 16px;
+  }
+  .quick-pick {
+    background: var(--navy-lite); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: 12px; color: var(--gray); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick-pick:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ── Status bar ── */
+  #status-bar {
+    max-width: 840px; margin: 20px auto 0;
+    display: none;
+  }
+  .status-steps {
+    display: flex; gap: 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .step {
+    flex: 1; padding: 10px 8px; text-align: center;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
+    background: var(--card); color: var(--gray);
+    border-right: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .step:last-child { border-right: none; }
+  .step.active { background: rgba(0,180,216,0.15); color: var(--teal); }
+  .step.done { background: rgba(82,183,136,0.15); color: var(--green); }
+
+  /* ── Main output ── */
+  #output { max-width: 1000px; margin: 32px auto; padding: 0 20px 60px; }
+
+  /* ── Section cards ── */
+  .sds-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .sds-section-header {
+    background: var(--navy-lite);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; user-select: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-num {
+    width: 26px; height: 26px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--navy); flex-shrink: 0;
+  }
+  .sec-title { font-size: 13px; font-weight: 600; flex: 1; }
+  .sec-chevron { color: var(--gray); font-size: 12px; transition: transform 0.2s; }
+  .sds-section.collapsed .sec-chevron { transform: rotate(-90deg); }
+  .sds-section.collapsed .sds-section-body { display: none; }
+  .sds-section-body { padding: 0; }
+
+  .sds-row {
+    display: grid; grid-template-columns: 220px 1fr;
+    border-bottom: 1px solid rgba(30,58,82,0.6);
+  }
+  .sds-row:last-child { border-bottom: none; }
+  .sds-label {
+    padding: 11px 16px;
+    font-size: 12px; font-weight: 600; color: var(--teal);
+    background: rgba(0,180,216,0.04);
+    border-right: 1px solid rgba(30,58,82,0.6);
+    display: flex; align-items: flex-start;
+  }
+  .sds-value {
+    padding: 11px 16px;
+    font-size: 13px; color: var(--white); line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  /* ── Chemical summary card ── */
+  #chem-summary {
+    background: linear-gradient(135deg, var(--navy-lite), var(--card));
+    border: 1px solid var(--teal);
+    border-radius: 14px; padding: 24px 28px;
+    margin-bottom: 24px; display: none;
+  }
+  .summary-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .chem-name-block h2 { font-size: 26px; font-weight: 700; color: var(--white); }
+  .chem-name-block p { font-size: 13px; color: var(--gray); margin-top: 4px; }
+  .signal-badge {
+    padding: 6px 16px; border-radius: 6px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+  }
+  .signal-DANGER { background: rgba(230,57,70,0.2); color: #E63946; border: 1px solid #E63946; }
+  .signal-WARNING { background: rgba(244,162,97,0.2); color: #F4A261; border: 1px solid #F4A261; }
+  .signal-NONE { background: rgba(82,183,136,0.2); color: #52B788; border: 1px solid #52B788; }
+
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;
+  }
+  .summary-item {
+    background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px 14px;
+  }
+  .summary-item label { font-size: 10px; color: var(--gray); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .summary-item span { font-size: 13px; font-weight: 600; color: var(--white); font-family: var(--mono); }
+
+  /* ── Pictograms ── */
+  .pictogram-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
+  .pic-badge {
+    background: rgba(0,180,216,0.1); border: 1px solid rgba(0,180,216,0.3);
+    border-radius: 8px; padding: 6px 14px;
+    font-size: 12px; font-weight: 600; color: var(--teal);
+  }
+
+  /* ── H/P code pills ── */
+  .code-group { padding: 14px 16px; }
+  .code-item { margin-bottom: 10px; }
+  .code-badge {
+    display: inline-block; font-family: var(--mono);
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-right: 10px;
+  }
+  .h-badge { background: rgba(230,57,70,0.15); color: #E07070; border: 1px solid rgba(230,57,70,0.3); }
+  .p-badge { background: rgba(82,183,136,0.15); color: #52B788; border: 1px solid rgba(82,183,136,0.3); }
+  .code-text { font-size: 13px; color: var(--white); line-height: 1.5; }
+
+  /* ── Action bar ── */
+  #action-bar {
+    display: none; position: sticky; top: 0; z-index: 100;
+    background: rgba(13,27,42,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+  }
+  #action-bar.visible { display: flex; }
+  .action-chem-name { font-size: 14px; font-weight: 700; color: var(--teal); }
+  .action-buttons { display: flex; gap: 10px; }
+  .btn-action {
+    border-radius: 8px; padding: 9px 18px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all 0.15s;
+    font-family: var(--sans);
+  }
+  .btn-print {
+    background: var(--navy-lite); color: var(--white);
+    border: 1px solid var(--border);
+  }
+  .btn-print:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-copy {
+    background: rgba(0,180,216,0.15); color: var(--teal);
+    border: 1px solid var(--teal);
+  }
+  .btn-copy:hover { background: rgba(0,180,216,0.25); }
+  .btn-new {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: var(--navy);
+  }
+  .btn-new:hover { opacity: 0.9; }
+
+  /* ── Loading ── */
+  #loading {
+    text-align: center; padding: 60px 20px; display: none;
+  }
+  .loader-ring {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--teal);
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { color: var(--gray); font-size: 14px; }
+  .loader-chem { color: var(--teal); font-weight: 600; }
+
+  /* ── Error ── */
+  #error-box {
+    display: none; max-width: 560px; margin: 32px auto;
+    background: rgba(230,57,70,0.1); border: 1px solid rgba(230,57,70,0.3);
+    border-radius: 12px; padding: 24px 28px; text-align: center;
+  }
+  #error-box h3 { color: var(--red); margin-bottom: 10px; }
+  #error-box p { color: var(--gray); font-size: 14px; line-height: 1.6; }
+
+  /* ── Footer note ── */
+  .footer-note {
+    text-align: center; color: var(--gray); font-size: 11px;
+    padding: 20px; line-height: 1.7;
+  }
+
+  /* ── Print styles ── */
+  @media print {
+    body { background: white; color: black; }
+    header, #action-bar, .hero, #status-bar, .footer-note,
+    .quick-picks, .search-wrap, .btn-generate { display: none !important; }
+    .sds-section { border: 1px solid #ccc; break-inside: avoid; }
+    .sds-section.collapsed .sds-section-body { display: block !important; }
+    .sds-label { color: #1A2E45; background: #f0f4f8; }
+    .sds-value { color: #000; }
+    #chem-summary { background: #f0f4f8; border-color: #1A2E45; }
+    .chem-name-block h2 { color: #000; }
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    .search-wrap { flex-direction: column; }
+    .sds-row { grid-template-columns: 1fr; }
+    .sds-label { border-right: none; border-bottom: 1px solid rgba(30,58,82,0.6); }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧪</div>
+    <div class="logo-text">
+      <strong>Rex Tone Industry Ltd.</strong>
+      <span>SDS AI Generator</span>
+    </div>
+  </div>
+  <div class="badge">AI POWERED</div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">GHS Compliant · IS 17464 · 16 Sections</div>
+  <h1>Safety Data Sheet<br>Generator</h1>
+  <p>Type any chemical name — AI generates a complete GHS-compliant SDS instantly with all H-codes, P-codes, pictograms, and 16 sections.</p>
+
+  <div class="search-wrap">
+    <input type="text" id="chem-input" placeholder="Enter chemical name (e.g. Xylene, Acetone, Sodium Hydroxide...)" />
+    <button class="btn-generate" onclick="generateSDS()">Generate SDS ⚡</button>
+  </div>
+
+  <div class="quick-picks">
+    <span class="quick-pick" onclick="quickPick('Xylene')">Xylene</span>
+    <span class="quick-pick" onclick="quickPick('Acetone')">Acetone</span>
+    <span class="quick-pick" onclick="quickPick('IPA (Isopropyl Alcohol)')">IPA</span>
+    <span class="quick-pick" onclick="quickPick('Toluene')">Toluene</span>
+    <span class="quick-pick" onclick="quickPick('Sodium Hydroxide')">NaOH</span>
+    <span class="quick-pick" onclick="quickPick('Hydrochloric Acid')">HCl</span>
+    <span class="quick-pick" onclick="quickPick('2-Butoxyethyl Acetate')">2-Butoxyethyl Acetate</span>
+    <span class="quick-pick" onclick="quickPick('Methanol')">Methanol</span>
+  </div>
+</div>
+
+<div id="status-bar">
+  <div class="status-steps">
+    <div class="step" id="step1">📡 Connecting</div>
+    <div class="step" id="step2">🔬 Analysing</div>
+    <div class="step" id="step3">⚗️ Classifying</div>
+    <div class="step" id="step4">📋 Building SDS</div>
+    <div class="step" id="step5">✅ Complete</div>
+  </div>
+</div>
+
+<div id="action-bar">
+  <div class="action-chem-name" id="action-chem-name"></div>
+  <div class="action-buttons">
+    <button class="btn-action btn-print" onclick="window.print()">🖨️ Print SDS</button>
+    <button class="btn-action btn-copy" onclick="copySDS()">📋 Copy Text</button>
+    <button class="btn-action btn-new" onclick="newSearch()">🔍 New Chemical</button>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="loader-ring"></div>
+  <div class="loader-text">Generating SDS for <span class="loader-chem" id="loading-chem"></span></div>
+  <div class="loader-text" id="loading-sub" style="margin-top:8px;font-size:12px;">Connecting to AI...</div>
+</div>
+
+<div id="error-box">
+  <h3>⚠️ Generation Failed</h3>
+  <p id="error-msg">An error occurred. Please try again.</p>
+</div>
+
+<div id="output"></div>
+
+<div class="footer-note">
+  SDS generated by AI for reference purposes · Always verify with authoritative sources ·
+  Rex Tone Industry Ltd. · Vadodara, Gujarat, India · IS 17464 / GHS Format
+</div>
+
+<script>
+// ── API call ─────────────────────────────────────────────────────────────────
+async function callClaudeAPI(chemicalName) {
+  const systemPrompt = `You are an expert chemical safety specialist with deep knowledge of GHS (Globally Harmonized System) and IS 17464 Indian standard. Generate complete, accurate Safety Data Sheets.
+
+Always respond with valid JSON only. No markdown, no explanation, no preamble.`;
+
+  const userPrompt = `Generate a complete GHS Safety Data Sheet for: "${chemicalName}"
+
+Return ONLY a JSON object with this exact structure:
+{
+  "chemical_name": "Official chemical name",
+  "iupac_name": "IUPAC name",
+  "cas_number": "CAS registry number",
+  "molecular_formula": "Formula",
+  "molecular_weight": "g/mol",
+  "signal_word": "DANGER or WARNING or NOT CLASSIFIED",
+  "pictograms": ["list of applicable GHS pictogram names"],
+  "h_codes": [{"code": "H225", "statement": "Highly flammable liquid and vapour"}],
+  "p_codes": [{"code": "P210", "statement": "Keep away from heat, sparks, open flames"}],
+  "section1": {
+    "recommended_use": "...",
+    "restrictions": "...",
+    "supplier": "Rex Tone Industry Ltd., Vadodara, Gujarat, India",
+    "emergency_phone": "+91-XXXXXXXXXX | National Poison Info: 1800-116-117"
+  },
+  "section4": {
+    "inhaled": "First aid if inhaled",
+    "skin": "First aid if skin contact",
+    "eyes": "First aid if eye contact",
+    "swallowed": "First aid if swallowed",
+    "symptoms": "Key symptoms"
+  },
+  "section5": {
+    "suitable_extinguisher": "...",
+    "unsuitable_extinguisher": "...",
+    "special_hazards": "...",
+    "ppe_firefighters": "..."
+  },
+  "section6": {
+    "personal_precautions": "...",
+    "env_precautions": "...",
+    "cleanup": "..."
+  },
+  "section7": {
+    "handling": "...",
+    "storage": "...",
+    "incompatibilities": "..."
+  },
+  "section8": {
+    "oel_twa": "value and unit",
+    "oel_stel": "value and unit or —",
+    "gloves": "...",
+    "eye_protection": "...",
+    "respiratory": "...",
+    "engineering_controls": "..."
+  },
+  "section9": {
+    "physical_state": "...",
+    "colour_odour": "...",
+    "flash_point": "...",
+    "boiling_point": "...",
+    "density": "...",
+    "solubility": "...",
+    "vapour_pressure": "...",
+    "ph": "..."
+  },
+  "section10": {
+    "stability": "...",
+    "conditions_avoid": "...",
+    "materials_avoid": "...",
+    "decomposition": "..."
+  },
+  "section11": {
+    "ld50": "...",
+    "lc50": "...",
+    "skin_effects": "...",
+    "eye_effects": "...",
+    "inhalation_effects": "...",
+    "chronic_effects": "...",
+    "carcinogenicity": "..."
+  },
+  "section12": {
+    "aquatic_toxicity": "...",
+    "persistence": "...",
+    "bioaccumulation": "...",
+    "soil_mobility": "..."
+  },
+  "section13": {
+    "disposal_method": "...",
+    "container_disposal": "...",
+    "regulations": "Hazardous Waste Rules 2016, EP Act 1986"
+  },
+  "section14": {
+    "un_number": "...",
+    "shipping_name": "...",
+    "hazard_class": "...",
+    "packing_group": "...",
+    "marine_pollutant": "Yes or No"
+  },
+  "section15": {
+    "india_regulations": "Factories Act 1948, EP Act 1986, HW Rules 2016, MSIHC Rules 1989, IS 17464",
+    "other": "..."
+  }
+}`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 4000,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userPrompt }]
+    })
+  });
+
+  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  const data = await response.json();
+  const text = data.content[0].text.trim();
+  const clean = text.replace(/```json|```/g, "").trim();
+  return JSON.parse(clean);
+}
+
+// ── Generate SDS ──────────────────────────────────────────────────────────────
+async function generateSDS() {
+  const input = document.getElementById("chem-input");
+  const chemName = input.value.trim();
+  if (!chemName) { input.focus(); return; }
+
+  // Reset UI
+  document.getElementById("output").innerHTML = "";
+  document.getElementById("chem-summary").style && (document.getElementById("chem-summary") || {});
+  document.getElementById("error-box").style.display = "none";
+  document.getElementById("action-bar").classList.remove("visible");
+
+  // Show loading
+  document.getElementById("loading-chem").textContent = chemName;
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("status-bar").style.display = "block";
+
+  const steps = ["step1","step2","step3","step4","step5"];
+  const subs  = ["Connecting to AI...","Analysing chemical structure...","Classifying GHS hazards...","Composing 16-section SDS...","Rendering output..."];
+  let stepIdx = 0;
+
+  const stepTimer = setInterval(() => {
+    if (stepIdx > 0) document.getElementById(steps[stepIdx-1]).className = "step done";
+    if (stepIdx < steps.length) {
+      document.getElementById(steps[stepIdx]).className = "step active";
+      document.getElementById("loading-sub").textContent = subs[stepIdx];
+      stepIdx++;
+    }
+  }, 900);
+
+  document.querySelector(".btn-generate").disabled = true;
+
+  try {
+    const sds = await callClaudeAPI(chemName);
+
+    clearInterval(stepTimer);
+    steps.forEach(s => document.getElementById(s).className = "step done");
+
+    setTimeout(() => {
+      document.getElementById("loading").style.display = "none";
+      renderSDS(sds, chemName);
+    }, 400);
+
+  } catch (err) {
+    clearInterval(stepTimer);
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("error-box").style.display = "block";
+    document.getElementById("error-msg").textContent =
+      `Could not generate SDS: ${err.message}. Please check your connection and try again.`;
+  } finally {
+    document.querySelector(".btn-generate").disabled = false;
+  }
+}
+
+// ── Render SDS ────────────────────────────────────────────────────────────────
+function renderSDS(sds, inputName) {
+  const out = document.getElementById("output");
+  const chemName = sds.chemical_name || inputName;
+  const signalWord = (sds.signal_word || "").toUpperCase();
+  const signalClass = signalWord === "DANGER" ? "signal-DANGER" : signalWord === "WARNING" ? "signal-WARNING" : "signal-NONE";
+
+  // Action bar
+  document.getElementById("action-chem-name").textContent = `📄 SDS: ${chemName}`;
+  document.getElementById("action-bar").classList.add("visible");
+
+  // Summary card
+  const summaryHTML = `
+  <div id="chem-summary" style="display:block">
+    <div class="summary-top">
+      <div class="chem-name-block">
+        <h2>${chemName}</h2>
+        <p>${sds.iupac_name || ""} ${sds.cas_number ? "· CAS: " + sds.cas_number : ""}</p>
+      </div>
+      ${signalWord ? `<div class="signal-badge ${signalClass}">${signalWord}</div>` : ""}
+    </div>
+    <div class="summary-grid">
+      <div class="summary-item"><label>Formula</label><span>${sds.molecular_formula || "—"}</span></div>
+      <div class="summary-item"><label>Mol. Weight</label><span>${sds.molecular_weight || "—"}</span></div>
+      <div class="summary-item"><label>Flash Point</label><span>${sds.section9?.flash_point || "—"}</span></div>
+      <div class="summary-item"><label>Physical State</label><span>${sds.section9?.physical_state || "—"}</span></div>
+      <div class="summary-item"><label>H-Codes</label><span>${(sds.h_codes||[]).length} codes</span></div>
+      <div class="summary-item"><label>P-Codes</label><span>${(sds.p_codes||[]).length} codes</span></div>
+    </div>
+  </div>`;
+
+  // Pictograms section
+  const pics = (sds.pictograms || []);
+  const picMap = {
+    "Flame": "🔥", "Flammable": "🔥",
+    "Skull": "☠️", "Toxic": "☠️",
+    "Exclamation": "❗", "Harmful": "❗", "Irritant": "❗",
+    "Corrosion": "🧪", "Corrosive": "🧪",
+    "Health Hazard": "🫁",
+    "Gas Cylinder": "🫙", "Compressed Gas": "🫙",
+    "Oxidizer": "🔵", "Oxidising": "🔵",
+    "Environment": "🐟", "Environmental": "🐟",
+    "Explosive": "💣"
+  };
+
+  const getPicEmoji = (name) => {
+    for (const [k,v] of Object.entries(picMap)) {
+      if (name.toLowerCase().includes(k.toLowerCase())) return v;
+    }
+    return "⚠️";
+  };
+
+  const picHTML = pics.length ? `
+    <div class="sds-section">
+      <div class="sds-section-header" onclick="toggleSection(this)">
+        <div class="sec-num">⚠</div>
+        <div class="sec-title">PICTOGRAMS (${pics.length})</div>
+        <div class="sec-chevron">▼</div>
+      </div>
+      <div class="sds-section-body">
+        <div class="pictogram-row">
+          ${pics.map(p => `<div class="pic-badge">${getPicEmoji(p)} ${p}</div>`).join("")}
+        </div>
+      </div>
+    </div>` : "";
+
+  // H-codes section
+  const hcodes = sds.h_codes || [];
+  const hHTML = `
+    <div class="sds-section">
+      <div class="sds-section-header" onclick="toggleSection(this)">
+        <div class="sec-num" style="background:linear-gradient(135deg,#E63946,#C1121F)">H</div>
+        <div class="sec-title">HAZARD STATEMENTS — H-CODES (${hcodes.length})</div>
+        <div class="sec-chevron">▼</div>
+      </div>
+      <div class="sds-section-body">
+        <div class="code-group">
+          ${hcodes.length ? hcodes.map(h => `
+            <div class="code-item">
+              <span class="code-badge h-badge">${h.code}</span>
+              <span class="code-text">${h.statement}</span>
+            </div>`).join("") : '<div class="code-item"><span class="code-text" style="color:var(--gray)">Not classified as hazardous</span></div>'}
+        </div>
+      </div>
+    </div>`;
+
+  // P-codes section
+  const pcodes = sds.p_codes || [];
+  const pHTML = `
+    <div class="sds-section">
+      <div class="sds-section-header" onclick="toggleSection(this)">
+        <div class="sec-num" style="background:linear-gradient(135deg,#52B788,#2D6A4F)">P</div>
+        <div class="sec-title">PRECAUTIONARY STATEMENTS — P-CODES (${pcodes.length})</div>
+        <div class="sec-chevron">▼</div>
+      </div>
+      <div class="sds-section-body">
+        <div class="code-group">
+          ${pcodes.length ? pcodes.map(p => `
+            <div class="code-item">
+              <span class="code-badge p-badge">${p.code}</span>
+              <span class="code-text">${p.statement}</span>
+            </div>`).join("") : '<div class="code-item"><span class="code-text" style="color:var(--gray)">No precautionary statements</span></div>'}
+        </div>
+      </div>
+    </div>`;
+
+  // Build 16 sections
+  const s = sds;
+  const today = new Date().toLocaleDateString("en-IN");
+
+  const sections = [
+    { num: 1, title: "IDENTIFICATION", rows: [
+      ["Chemical Name",       chemName],
+      ["IUPAC Name",          s.iupac_name || "—"],
+      ["CAS Number",          s.cas_number || "—"],
+      ["Molecular Formula",   s.molecular_formula || "—"],
+      ["Molecular Weight",    s.molecular_weight || "—"],
+      ["Recommended Use",     s.section1?.recommended_use || "Industrial use"],
+      ["Restrictions",        s.section1?.restrictions || "For industrial use only"],
+      ["Supplier",            s.section1?.supplier || "Rex Tone Industry Ltd., Vadodara, Gujarat, India"],
+      ["Emergency Phone",     s.section1?.emergency_phone || "+91-XXXXXXXXXX | 1800-116-117"],
+    ]},
+    { num: 2, title: "HAZARD IDENTIFICATION", rows: [
+      ["Signal Word",         signalWord || "See H-codes"],
+      ["Pictograms",          pics.join(" | ") || "See above"],
+      ["H-Codes",             hcodes.map(h=>h.code).join(" | ") || "Not classified"],
+      ["Hazard Statements",   hcodes.map(h=>`${h.code}: ${h.statement}`).join("\n") || "Not classified"],
+      ["P-Codes",             pcodes.map(p=>p.code).join(" | ") || "—"],
+      ["Precautionary Stmts", pcodes.map(p=>`${p.code}: ${p.statement}`).join("\n") || "—"],
+    ]},
+    { num: 3, title: "COMPOSITION / INGREDIENTS", rows: [
+      ["Chemical Name",       chemName],
+      ["CAS Number",          s.cas_number || "—"],
+      ["Molecular Formula",   s.molecular_formula || "—"],
+      ["Concentration",       "Pure substance — 100% (adjust if mixture)"],
+      ["Impurities",          "Not known to be present at hazardous levels"],
+    ]},
+    { num: 4, title: "FIRST AID MEASURES", rows: [
+      ["If Inhaled",          s.section4?.inhaled || "Remove to fresh air. Call physician."],
+      ["If Skin Contact",     s.section4?.skin || "Remove clothing. Wash with water 15 min. Seek medical attention."],
+      ["If Eye Contact",      s.section4?.eyes || "Rinse with water 15 min. Remove contact lenses. Seek medical attention."],
+      ["If Swallowed",        s.section4?.swallowed || "Do NOT induce vomiting. Call POISON CENTER."],
+      ["Key Symptoms",        s.section4?.symptoms || "Refer H-codes in Section 2"],
+    ]},
+    { num: 5, title: "FIRE FIGHTING MEASURES", rows: [
+      ["Suitable Extinguisher",   s.section5?.suitable_extinguisher || "CO2, dry chemical, foam, water spray"],
+      ["Unsuitable Extinguisher", s.section5?.unsuitable_extinguisher || "Direct water jet"],
+      ["Flash Point",             s.section9?.flash_point || "—"],
+      ["Special Hazards",         s.section5?.special_hazards || "CO, CO2 and toxic fumes on combustion"],
+      ["PPE for Firefighters",    s.section5?.ppe_firefighters || "SCBA, full fire-resistant suit"],
+    ]},
+    { num: 6, title: "ACCIDENTAL RELEASE MEASURES", rows: [
+      ["Personal Precautions",    s.section6?.personal_precautions || "Eliminate ignition sources. Wear full PPE. Ensure ventilation."],
+      ["Environmental Precautions",s.section6?.env_precautions || "Prevent entry into drains, sewers, waterways."],
+      ["Cleanup Method",          s.section6?.cleanup || "Absorb with sand/vermiculite. Collect in sealed containers. Dispose per Section 13."],
+    ]},
+    { num: 7, title: "HANDLING & STORAGE", rows: [
+      ["Handling Precautions",    s.section7?.handling || "Use in well-ventilated areas. Avoid breathing vapours. Keep away from heat/sparks/flames."],
+      ["Storage Conditions",      s.section7?.storage || "Cool, dry, well-ventilated area. Container tightly closed."],
+      ["Incompatibilities",       s.section7?.incompatibilities || "Strong oxidizers, acids, alkalis"],
+    ]},
+    { num: 8, title: "EXPOSURE CONTROLS / PPE", rows: [
+      ["OEL TWA (8-hour)",        s.section8?.oel_twa || "Refer national OEL standards"],
+      ["OEL STEL (15-min)",       s.section8?.oel_stel || "—"],
+      ["Gloves",                  s.section8?.gloves || "Chemical-resistant nitrile or neoprene gloves"],
+      ["Eye / Face Protection",   s.section8?.eye_protection || "Safety goggles / face shield"],
+      ["Respiratory Protection",  s.section8?.respiratory || "Organic vapour respirator if OEL exceeded"],
+      ["Engineering Controls",    s.section8?.engineering_controls || "Local exhaust ventilation. Eyewash station."],
+    ]},
+    { num: 9, title: "PHYSICAL & CHEMICAL PROPERTIES", rows: [
+      ["Physical State",          s.section9?.physical_state || "—"],
+      ["Colour / Odour",          s.section9?.colour_odour || "—"],
+      ["Flash Point",             s.section9?.flash_point || "—"],
+      ["Boiling Point",           s.section9?.boiling_point || "—"],
+      ["Density",                 s.section9?.density || "—"],
+      ["Solubility in Water",     s.section9?.solubility || "—"],
+      ["Vapour Pressure",         s.section9?.vapour_pressure || "—"],
+      ["pH",                      s.section9?.ph || "Not applicable"],
+    ]},
+    { num: 10, title: "STABILITY & REACTIVITY", rows: [
+      ["Chemical Stability",      s.section10?.stability || "Stable under normal conditions"],
+      ["Conditions to Avoid",     s.section10?.conditions_avoid || "Heat, sparks, open flames"],
+      ["Materials to Avoid",      s.section10?.materials_avoid || "Strong oxidizers, acids, alkalis"],
+      ["Hazardous Decomposition", s.section10?.decomposition || "CO, CO2, toxic fumes on combustion"],
+    ]},
+    { num: 11, title: "TOXICOLOGICAL INFORMATION", rows: [
+      ["LD50 (oral)",             s.section11?.ld50 || "Data not available"],
+      ["LC50 (inhalation)",       s.section11?.lc50 || "Data not available"],
+      ["Skin Effects",            s.section11?.skin_effects || "Refer H-codes"],
+      ["Eye Effects",             s.section11?.eye_effects || "Refer H-codes"],
+      ["Inhalation Effects",      s.section11?.inhalation_effects || "Refer H-codes"],
+      ["Chronic Effects",         s.section11?.chronic_effects || "Refer H-codes"],
+      ["Carcinogenicity",         s.section11?.carcinogenicity || "Refer H350/H351 if applicable"],
+    ]},
+    { num: 12, title: "ECOLOGICAL INFORMATION", rows: [
+      ["Aquatic Toxicity",        s.section12?.aquatic_toxicity || "Refer H4xx codes"],
+      ["Persistence",             s.section12?.persistence || "Refer chemical-specific data"],
+      ["Bioaccumulation",         s.section12?.bioaccumulation || "Refer chemical-specific data"],
+      ["Soil Mobility",           s.section12?.soil_mobility || "Refer chemical-specific data"],
+    ]},
+    { num: 13, title: "DISPOSAL CONSIDERATIONS", rows: [
+      ["Waste Disposal Method",   s.section13?.disposal_method || "Dispose as hazardous waste per local regulations"],
+      ["Container Disposal",      s.section13?.container_disposal || "Empty containers may retain residue — handle as full"],
+      ["Applicable Regulations",  s.section13?.regulations || "HW Rules 2016, EP Act 1986, Factories Act 1948"],
+    ]},
+    { num: 14, title: "TRANSPORT INFORMATION", rows: [
+      ["UN Number",               s.section14?.un_number || "Consult dangerous goods list"],
+      ["Proper Shipping Name",    s.section14?.shipping_name || "Consult DG regulations"],
+      ["Hazard Class",            s.section14?.hazard_class || "—"],
+      ["Packing Group",           s.section14?.packing_group || "—"],
+      ["Marine Pollutant",        s.section14?.marine_pollutant || "Check MARPOL Annex III"],
+    ]},
+    { num: 15, title: "REGULATORY INFORMATION", rows: [
+      ["India Regulations",       s.section15?.india_regulations || "Factories Act 1948 | EP Act 1986 | HW Rules 2016 | MSIHC Rules 1989 | IS 17464"],
+      ["Other Regulations",       s.section15?.other || "Check REACH, TSCA if applicable for export"],
+    ]},
+    { num: 16, title: "OTHER INFORMATION", rows: [
+      ["Date of Preparation",     today],
+      ["Prepared By",             "Quality / HSE Department — Rex Tone Industry Ltd."],
+      ["SDS Version",             "1.0 (AI Generated — verify before official use)"],
+      ["Key Abbreviations",       "OEL=Occupational Exposure Limit | TWA=Time Weighted Average | STEL=Short Term Exposure Limit | CMR=Carcinogen/Mutagen/Reproductive Toxin | GHS=Globally Harmonized System | PPE=Personal Protective Equipment"],
+      ["Disclaimer",              "This SDS is AI-generated for reference purposes. Always verify with authoritative chemical safety databases before official use. Rex Tone Industry Ltd."],
+    ]},
+  ];
+
+  const sectionsHTML = sections.map(sec => `
+    <div class="sds-section">
+      <div class="sds-section-header" onclick="toggleSection(this)">
+        <div class="sec-num">${sec.num}</div>
+        <div class="sec-title">SECTION ${sec.num} — ${sec.title}</div>
+        <div class="sec-chevron">▼</div>
+      </div>
+      <div class="sds-section-body">
+        ${sec.rows.map(([label, value]) => `
+          <div class="sds-row">
+            <div class="sds-label">${label}</div>
+            <div class="sds-value">${value || "—"}</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+
+  out.innerHTML = summaryHTML + picHTML + hHTML + pHTML + sectionsHTML;
+
+  // Store for copy
+  window._currentSDS = { sds, chemName, sections };
+
+  window.scrollTo({ top: document.getElementById("output").offsetTop - 60, behavior: "smooth" });
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function toggleSection(header) {
+  header.parentElement.classList.toggle("collapsed");
+}
+
+function quickPick(name) {
+  document.getElementById("chem-input").value = name;
+  generateSDS();
+}
+
+function newSearch() {
+  document.getElementById("chem-input").value = "";
+  document.getElementById("chem-input").focus();
+  document.getElementById("output").innerHTML = "";
+  document.getElementById("action-bar").classList.remove("visible");
+  document.getElementById("status-bar").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function copySDS() {
+  if (!window._currentSDS) return;
+  const { sds, chemName, sections } = window._currentSDS;
+  let text = `SAFETY DATA SHEET — ${chemName}\nGenerated: ${new Date().toLocaleDateString("en-IN")}\n${"=".repeat(60)}\n\n`;
+  sections.forEach(sec => {
+    text += `SECTION ${sec.num} — ${sec.title}\n${"-".repeat(40)}\n`;
+    sec.rows.forEach(([label, value]) => { text += `${label}: ${value}\n`; });
+    text += "\n";
+  });
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(".btn-copy");
+    btn.textContent = "✅ Copied!";
+    setTimeout(() => btn.textContent = "📋 Copy Text", 2000);
+  });
+}
+
+// Enter key support
+document.getElementById("chem-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") generateSDS();
+});
+</script>
+</body>
+</html>
